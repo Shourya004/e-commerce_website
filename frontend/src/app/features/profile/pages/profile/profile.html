@@ -1,0 +1,92 @@
+<section class="mx-auto w-full max-w-2xl px-margin-mobile py-space-xl md:px-margin">
+  <h1
+    class="font-headline-md-mobile text-headline-md-mobile text-primary md:font-headline-md md:text-headline-md"
+  >
+    My account
+  </h1>
+  <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+    Manage your personal details.
+  </p>
+
+  <div
+    class="mt-space-lg rounded-xl bg-surface-container-lowest p-space-md shadow-[0_2px_16px_rgba(21,67,48,0.06)] ring-1 ring-outline-variant md:p-space-lg"
+  >
+    <h2 class="font-label-lg text-label-lg text-on-surface">Your details</h2>
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      class="mt-space-md flex flex-col gap-space-md"
+      novalidate
+    >
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          class="flex items-start gap-2 rounded-lg bg-error-container px-space-md py-space-sm font-body-sm text-body-sm text-on-error-container"
+        >
+          <span class="material-symbols-outlined text-[18px]">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+      @if (saved()) {
+        <div
+          role="status"
+          class="flex items-start gap-2 rounded-lg bg-surface-container px-space-md py-space-sm font-body-sm text-body-sm text-primary-container"
+        >
+          <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          <span>Your details have been saved.</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-1">
+        <label for="name" class="font-label-lg text-label-lg text-on-surface">Full name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          class="rounded-lg bg-surface-container-low px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <p class="font-body-sm text-body-sm text-error">
+            Please enter your name (at least 2 letters).
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="email" class="font-label-lg text-label-lg text-on-surface">Email</label>
+        <input
+          id="email"
+          type="email"
+          [value]="auth.user()?.email ?? ''"
+          disabled
+          class="cursor-not-allowed rounded-lg bg-surface-container px-space-md py-3 font-body-md text-body-md text-on-surface-variant ring-1 ring-outline-variant"
+        />
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+          Your email cannot be changed here.
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="saving() || form.pristine"
+        class="self-start rounded-full bg-primary-container px-space-lg py-3 font-label-lg text-label-lg text-on-primary shadow-[0_2px_8px_rgba(21,67,48,0.15)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ saving() ? 'Saving...' : 'Save changes' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="mt-space-lg">
+    <app-address-book />
+  </div>
+
+  <button
+    type="button"
+    (click)="auth.logout()"
+    class="mt-space-lg rounded-full px-space-lg py-3 font-label-lg text-label-lg text-secondary ring-1 ring-secondary transition-colors hover:bg-surface-container"
+  >
+    Sign out
+  </button>
+</section>

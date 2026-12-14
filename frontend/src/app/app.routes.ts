@@ -7,6 +7,7 @@ import { Collections } from './features/collections/collections';
 import { Dashboard } from './features/admin/dashboard/dashboard';
 import { NotFound } from './features/not-found/not-found';
 import { adminGuard } from './core/guards/admin.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -15,6 +16,12 @@ export const routes: Routes = [
     children: [
       { path: '', component: Home },
       { path: 'collections', component: Collections },
+      {
+        path: 'profile',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile').then((m) => m.Profile),
+      },
     ],
   },
   {

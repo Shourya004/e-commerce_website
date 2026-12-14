@@ -96,14 +96,39 @@
         >
       </button>
 
-      <!-- Account -->
+      <!-- Account
       <div
         aria-label="Account"
         class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary sm:flex"
       >
         <span class="material-symbols-outlined text-[18px] text-on-primary">person</span>
-      </div>
+      </div> -->
 
+      <!-- Account -->
+      @if (auth.isLoggedIn()) {
+        @if (auth.isAdmin()) {
+          <a
+            routerLink="/admin"
+            class="hidden font-label-lg text-label-lg text-secondary hover:text-primary md:inline"
+          >
+            Admin
+          </a>
+        }
+        <a
+          routerLink="/profile"
+          [attr.aria-label]="'My account (' + (auth.user()?.name ?? '') + ')'"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-label-lg text-label-lg leading-none text-on-primary transition-colors hover:bg-primary-container"
+        >
+          {{ initial() }}
+        </a>
+      } @else {
+        <a
+          routerLink="/auth/login"
+          class="shrink-0 rounded-full bg-primary-container px-space-md py-2 font-label-lg text-label-lg text-on-primary transition-all hover:bg-primary"
+        >
+          Sign in
+        </a>
+      }
       <!-- Menu button (phone and tablet) -->
       <button
         type="button"

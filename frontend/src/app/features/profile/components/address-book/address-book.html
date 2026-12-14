@@ -1,0 +1,244 @@
+<div
+  class="rounded-xl bg-surface-container-lowest p-space-md shadow-[0_2px_16px_rgba(21,67,48,0.06)] ring-1 ring-outline-variant md:p-space-lg"
+>
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="font-label-lg text-label-lg text-on-surface">Saved addresses</h2>
+    @if (editing() === null) {
+      <button
+        type="button"
+        (click)="startAdd()"
+        class="flex items-center gap-1 rounded-full bg-primary-container px-space-md py-2 font-label-md text-label-md text-on-primary transition-all hover:bg-primary"
+      >
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Add address
+      </button>
+    }
+  </div>
+
+  @if (listError()) {
+    <div
+      role="alert"
+      class="mt-space-md flex items-start gap-2 rounded-lg bg-error-container px-space-md py-space-sm font-body-sm text-body-sm text-on-error-container"
+    >
+      <span class="material-symbols-outlined text-[18px]">error</span>
+      <span>{{ listError() }}</span>
+    </div>
+  }
+
+  <!-- Add / edit form -->
+  @if (editing() !== null) {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      novalidate
+      class="mt-space-md grid grid-cols-1 gap-space-md rounded-lg bg-surface-container-low p-space-md sm:grid-cols-2"
+    >
+      <h3 class="font-label-lg text-label-lg text-primary sm:col-span-2">
+        {{ editing() === 'new' ? 'New address' : 'Edit address' }}
+      </h3>
+
+      @if (formError()) {
+        <div
+          role="alert"
+          class="rounded-lg bg-error-container px-space-md py-space-sm font-body-sm text-body-sm text-on-error-container sm:col-span-2"
+        >
+          {{ formError() }}
+        </div>
+      }
+
+      <div class="flex flex-col gap-1">
+        <label for="full_name" class="font-label-md text-label-md text-on-surface">Full name</label>
+        <input
+          id="full_name"
+          type="text"
+          formControlName="full_name"
+          autocomplete="name"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('full_name')) {
+          <p class="font-body-sm text-body-sm text-error">Please enter the name.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="phone" class="font-label-md text-label-md text-on-surface">Mobile number</label>
+        <input
+          id="phone"
+          type="tel"
+          inputmode="numeric"
+          maxlength="10"
+          formControlName="phone"
+          autocomplete="tel"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('phone')) {
+          <p class="font-body-sm text-body-sm text-error">Enter a valid 10-digit mobile number.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 sm:col-span-2">
+        <label for="line1" class="font-label-md text-label-md text-on-surface"
+          >Address line 1</label
+        >
+        <input
+          id="line1"
+          type="text"
+          formControlName="line1"
+          autocomplete="address-line1"
+          placeholder="House / flat no., building, street"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant placeholder:text-outline focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('line1')) {
+          <p class="font-body-sm text-body-sm text-error">Please enter the address.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 sm:col-span-2">
+        <label for="line2" class="font-label-md text-label-md text-on-surface">
+          Address line 2 <span class="text-on-surface-variant">(optional)</span>
+        </label>
+        <input
+          id="line2"
+          type="text"
+          formControlName="line2"
+          autocomplete="address-line2"
+          placeholder="Area, landmark"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant placeholder:text-outline focus:ring-2 focus:ring-primary-container"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="city" class="font-label-md text-label-md text-on-surface">City</label>
+        <input
+          id="city"
+          type="text"
+          formControlName="city"
+          autocomplete="address-level2"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('city')) {
+          <p class="font-body-sm text-body-sm text-error">Please enter the city.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="state" class="font-label-md text-label-md text-on-surface">State</label>
+        <input
+          id="state"
+          type="text"
+          formControlName="state"
+          autocomplete="address-level1"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('state')) {
+          <p class="font-body-sm text-body-sm text-error">Please enter the state.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="pincode" class="font-label-md text-label-md text-on-surface">Pincode</label>
+        <input
+          id="pincode"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          formControlName="pincode"
+          autocomplete="postal-code"
+          class="w-full rounded-lg bg-surface-container-lowest px-space-md py-3 font-body-md text-body-md text-on-surface outline-none ring-1 ring-outline-variant focus:ring-2 focus:ring-primary-container"
+        />
+        @if (invalid('pincode')) {
+          <p class="font-body-sm text-body-sm text-error">Enter a valid 6-digit pincode.</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap gap-2 sm:col-span-2">
+        <button
+          type="submit"
+          [disabled]="saving()"
+          class="rounded-full bg-primary-container px-space-lg py-3 font-label-lg text-label-lg text-on-primary transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ saving() ? 'Saving...' : 'Save address' }}
+        </button>
+        <button
+          type="button"
+          (click)="cancel()"
+          class="rounded-full px-space-lg py-3 font-label-lg text-label-lg text-on-surface-variant ring-1 ring-outline-variant transition-colors hover:bg-surface-container"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- The list -->
+  @if (loading()) {
+    <p class="mt-space-md font-body-sm text-body-sm text-on-surface-variant">
+      Loading your addresses...
+    </p>
+  } @else if (addresses().length === 0 && editing() === null && !listError()) {
+    <div class="mt-space-md flex flex-col items-center gap-2 py-space-md text-center">
+      <span class="material-symbols-outlined text-[36px] text-outline">home_pin</span>
+      <p class="font-body-md text-body-md text-on-surface">No saved addresses yet</p>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">
+        Add one to check out faster next time.
+      </p>
+    </div>
+  } @else {
+    <ul class="mt-space-md grid grid-cols-1 gap-space-md md:grid-cols-2">
+      @for (a of addresses(); track a.id) {
+        <li
+          class="flex flex-col justify-between gap-space-sm rounded-lg bg-surface-container-low p-space-md"
+        >
+          <div class="font-body-sm text-body-sm text-on-surface">
+            <p class="font-label-lg text-label-lg">{{ a.full_name }}</p>
+            <p class="mt-1">
+              {{ a.line1 }}
+              @if (a.line2) {
+                , {{ a.line2 }}
+              }
+            </p>
+            <p>{{ a.city }}, {{ a.state }} - {{ a.pincode }}</p>
+            <p class="mt-1 text-on-surface-variant">Mobile: {{ a.phone }}</p>
+          </div>
+
+          @if (confirmDeleteId() === a.id) {
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-body-sm text-body-sm text-on-surface">Delete this address?</span>
+              <button
+                type="button"
+                (click)="confirmDelete(a.id)"
+                class="rounded-full bg-error px-space-md py-1.5 font-label-md text-label-md text-on-error"
+              >
+                Yes, delete
+              </button>
+              <button
+                type="button"
+                (click)="confirmDeleteId.set(null)"
+                class="rounded-full px-space-md py-1.5 font-label-md text-label-md text-on-surface-variant ring-1 ring-outline-variant"
+              >
+                Keep
+              </button>
+            </div>
+          } @else {
+            <div class="flex gap-3">
+              <button
+                type="button"
+                (click)="startEdit(a)"
+                class="font-label-md text-label-md text-primary-container hover:underline"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                (click)="askDelete(a.id)"
+                class="font-label-md text-label-md text-error hover:underline"
+              >
+                Delete
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
