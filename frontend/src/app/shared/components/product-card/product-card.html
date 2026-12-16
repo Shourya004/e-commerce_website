@@ -1,0 +1,79 @@
+<article
+  class="flex h-full flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-md shadow-sm transition-shadow hover:shadow-md"
+>
+  <div class="flex flex-col gap-space-sm">
+    <a
+      [routerLink]="['/product', product().slug]"
+      class="group relative block aspect-square overflow-hidden rounded-xl bg-surface-container"
+    >
+      <img
+        [src]="product().images[0]"
+        [alt]="product().name"
+        loading="lazy"
+        width="400"
+        height="400"
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <span
+        class="absolute left-2 top-2 rounded-md bg-surface-container-lowest px-2 py-0.5 font-label-sm text-label-sm font-semibold text-primary shadow-sm"
+      >
+        {{ product().purity }} {{ product().metal | titlecase }}
+      </span>
+      @if (product().is_new) {
+        <span
+          class="absolute right-2 top-2 rounded-md bg-secondary px-2 py-0.5 font-label-sm text-label-sm font-semibold text-on-secondary"
+          >New</span
+        >
+      }
+      @if (!product().in_stock) {
+        <span
+          class="absolute inset-0 flex items-center justify-center bg-surface/70 font-label-lg text-label-lg text-on-surface"
+          >Out of stock</span
+        >
+      }
+    </a>
+
+    <h3 class="font-headline-sm text-headline-sm text-primary">
+      <a [routerLink]="['/product', product().slug]" class="hover:text-secondary">{{
+        product().name
+      }}</a>
+    </h3>
+
+    <div
+      class="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2.5 font-body-sm text-body-sm text-on-surface-variant"
+    >
+      <div class="flex justify-between">
+        <span>Weight</span
+        ><span class="font-medium text-on-surface">{{ product().weight_g }} g</span>
+      </div>
+      <div class="flex justify-between">
+        <span>Making charges</span
+        ><span>{{ product().price_breakup.making_charges | rupees }}</span>
+      </div>
+      @if (product().price_breakup.stone_value > 0) {
+        <div class="flex justify-between">
+          <span>Stone value</span><span>{{ product().price_breakup.stone_value | rupees }}</span>
+        </div>
+      }
+    </div>
+
+    <div>
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline"
+        >Final price (incl. GST)</span
+      >
+      <div class="font-headline-md text-headline-md font-semibold text-primary">
+        {{ product().price | rupees }}
+      </div>
+    </div>
+  </div>
+
+  <a
+    [href]="whatsappLink()"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-primary-container px-4 py-2 font-label-md text-label-md text-on-primary transition-colors hover:bg-primary"
+  >
+    <span class="material-symbols-outlined text-[16px] text-primary-fixed">chat</span>
+    Inquire on WhatsApp
+  </a>
+</article>

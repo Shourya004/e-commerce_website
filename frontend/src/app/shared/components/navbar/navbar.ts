@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { SHOP } from '../../../core/config/shop.config';
 
 @Component({
   selector: 'app-navbar',
@@ -15,10 +16,10 @@ export class Navbar {
   initial = computed(() => this.auth.user()?.name?.trim().charAt(0).toUpperCase() || '?');
 
   menuOpen = signal(false);
-  city = '[City]';
-  shopName = 'Rudraksh';
-  phone = '+910000000000';
-  whatsapp = '910000000000';
+  city = SHOP.city;
+  shopName = SHOP.name;
+  phone = SHOP.phone;
+  whatsapp = SHOP.whatsapp;
 
   links = [
     { label: 'Home', path: '/', exact: true },

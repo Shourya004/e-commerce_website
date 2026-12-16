@@ -1,4 +1,351 @@
-<p>home works!</p>
-<div>
-  <p>Hello World!</p>
-</div>
+<!-- HERO -->
+<section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-space-xl lg:px-margin lg:py-20">
+  <div class="grid grid-cols-1 items-center gap-space-lg lg:grid-cols-12 lg:gap-12">
+    <!-- Story and buttons -->
+    <div class="flex flex-col gap-space-md lg:col-span-7 lg:pr-6">
+      <div
+        class="inline-flex items-center gap-2 self-start rounded-full bg-secondary-fixed/40 px-3.5 py-1.5 text-on-secondary-fixed"
+      >
+        <span class="h-2 w-2 animate-pulse rounded-full bg-secondary"></span>
+        <span class="font-label-md text-label-md font-semibold uppercase tracking-wider"
+          >Handcrafted &amp; certified • {{ shop.city }}</span
+        >
+      </div>
+
+      <h1 class="font-display text-display leading-tight tracking-tight text-primary">
+        Timeless Handcrafted Jewellery in {{ shop.city }}
+      </h1>
+
+      <p class="max-w-xl font-body-lg text-body-lg text-on-surface-variant">
+        Pure 22K &amp; 18K hallmarked gold, certified natural diamonds and heritage silver
+        jewellery. Crafted with honesty, transparent gold rates and lifelong exchange trust.
+      </p>
+
+      <div class="flex flex-col items-stretch gap-space-md pt-space-xs sm:flex-row sm:items-center">
+        <button
+          type="button"
+          (click)="scrollTo('collection-grid')"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-primary-container px-8 py-3.5 font-label-lg text-label-lg text-on-primary shadow-md transition-all duration-200 hover:bg-primary"
+        >
+          Explore Collection
+          <span class="material-symbols-outlined ml-2 text-[18px]">arrow_forward</span>
+        </button>
+        <a
+          [href]="whatsappLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-surface-container-high px-7 py-3.5 font-label-lg text-label-lg text-on-surface shadow-sm transition-all duration-200 hover:bg-surface-container-highest"
+        >
+          <span class="material-symbols-outlined mr-2 text-[20px] text-secondary">chat</span>
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-space-md font-label-md text-label-md text-on-surface-variant"
+      >
+        <div class="flex items-center gap-1.5 text-primary">
+          <span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+          <span class="font-medium">100% BIS Hallmarked</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-primary">
+          <span class="material-symbols-outlined text-[18px] text-secondary">analytics</span>
+          <span class="font-medium">Live Daily Gold Rate</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-primary">
+          <span class="material-symbols-outlined text-[18px] text-secondary">local_shipping</span>
+          <span class="font-medium">Insured Local Delivery</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rate and featured piece -->
+    <div class="relative lg:col-span-5">
+      <div
+        class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-lowest p-space-md shadow-md"
+      >
+        <div
+          class="flex items-center justify-between rounded-xl bg-surface-container-low px-4 py-2.5"
+        >
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-secondary"
+              >monetization_on</span
+            >
+            <div class="flex flex-col">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline"
+                >Today's gold rate ({{ shop.city }})</span
+              >
+              @if (rates(); as r) {
+                <span class="font-label-md text-label-md font-bold text-on-surface">
+                  22K {{ r.gold_22k | rupees }}/g • 24K {{ r.gold_24k | rupees }}/g
+                </span>
+              } @else {
+                <span class="h-4 w-40 animate-pulse rounded bg-surface-container-high"></span>
+              }
+            </div>
+          </div>
+          <span
+            class="rounded-full bg-primary-fixed px-2.5 py-1 font-label-sm text-label-sm font-semibold text-on-primary-fixed"
+            >Live</span
+          >
+        </div>
+
+        @if (featured(); as f) {
+          <a
+            [routerLink]="['/product', f.slug]"
+            class="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-surface-container"
+          >
+            <img
+              [src]="f.images[0]"
+              [alt]="f.name"
+              width="800"
+              height="600"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <span
+              class="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-surface-container-lowest/90 px-3 py-1 font-label-sm text-label-sm font-semibold text-primary shadow-sm backdrop-blur-sm"
+            >
+              <span class="material-symbols-outlined text-[14px] text-secondary">star</span>
+              Signature piece
+            </span>
+          </a>
+          <div class="flex items-center justify-between gap-3 px-1 pt-1">
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate font-headline-sm text-headline-sm text-primary">{{
+                f.name
+              }}</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant"
+                >{{ f.purity }} • Net wt: {{ f.weight_g }} g</span
+              >
+            </div>
+            <span class="shrink-0 font-headline-sm text-headline-sm text-primary">{{
+              f.price | rupees
+            }}</span>
+          </div>
+        } @else {
+          <div class="aspect-[4/3] animate-pulse rounded-xl bg-surface-container"></div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="collection-grid" class="w-full bg-surface-container-low py-space-xl lg:py-20">
+  <div class="mx-auto flex max-w-[1280px] flex-col gap-space-lg px-margin-mobile lg:px-margin">
+    <div class="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-end">
+      <div>
+        <span class="font-label-md text-label-md font-bold uppercase tracking-wider text-secondary"
+          >Curated portfolios</span
+        >
+        <h2 class="mt-1 font-headline-lg text-headline-lg text-primary">Explore by category</h2>
+      </div>
+      <p class="max-w-md font-body-md text-body-md text-on-surface-variant">
+        Every design is hallmarked at government-accredited centres and crafted in our
+        {{ shop.city }} studio.
+      </p>
+    </div>
+
+    @if (categories().length === 0 && !failed()) {
+      <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="aspect-[4/3] animate-pulse rounded-2xl bg-surface-container"></div>
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3 lg:gap-space-lg">
+        @for (c of categories(); track c.id) {
+          <a
+            [routerLink]="['/collections']"
+            [queryParams]="{ category: c.slug }"
+            class="group flex flex-col gap-space-sm overflow-hidden rounded-2xl bg-surface-container-lowest p-space-md shadow-sm transition-all duration-300 hover:shadow-md"
+          >
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-container">
+              @if (c.image) {
+                <img
+                  [src]="c.image"
+                  [alt]="c.name"
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              }
+              @if (c.product_count) {
+                <span
+                  class="absolute right-3 top-3 rounded-full bg-surface-container-lowest/90 px-2.5 py-1 font-label-sm text-label-sm font-semibold text-primary backdrop-blur-sm"
+                >
+                  {{ c.product_count }} designs
+                </span>
+              }
+            </div>
+            <div class="mt-1 flex items-center justify-between">
+              <h3
+                class="font-headline-sm text-headline-sm text-primary transition-colors group-hover:text-secondary"
+              >
+                {{ c.name }}
+              </h3>
+              <span
+                class="material-symbols-outlined text-outline-variant transition-colors group-hover:text-primary"
+                >arrow_outward</span
+              >
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- NEW ARRIVALS -->
+<section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-space-xl lg:px-margin lg:py-20">
+  <div class="flex flex-col gap-space-lg">
+    <div class="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-end">
+      <div>
+        <span class="font-label-md text-label-md font-bold uppercase tracking-wider text-secondary"
+          >Fresh from the atelier</span
+        >
+        <h2 class="mt-1 font-headline-lg text-headline-lg text-primary">New arrivals</h2>
+      </div>
+      <a
+        routerLink="/collections"
+        class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:text-secondary"
+      >
+        View all
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </div>
+
+    @if (failed()) {
+      <div
+        role="alert"
+        class="flex flex-col items-start gap-3 rounded-xl bg-error-container px-space-md py-space-md text-on-error-container"
+      >
+        <p class="font-body-md text-body-md">We could not load the collection. Please try again.</p>
+        <button
+          type="button"
+          (click)="load()"
+          class="rounded-full bg-error px-space-md py-2 font-label-md text-label-md text-on-error"
+        >
+          Try again
+        </button>
+      </div>
+    } @else if (loadingArrivals()) {
+      <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="h-[28rem] animate-pulse rounded-2xl bg-surface-container"></div>
+        }
+      </div>
+    } @else if (newArrivals().length === 0) {
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        New pieces are on their way. Please check back soon.
+      </p>
+    } @else {
+      <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+        @for (p of newArrivals(); track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- OWNER'S NOTE (hidden until SHOP.owner.name is filled in) -->
+@if (shop.owner.name) {
+  <section class="w-full bg-surface-container py-space-xl lg:py-24">
+    <div class="mx-auto max-w-[1280px] px-margin-mobile lg:px-margin">
+      <div
+        class="grid grid-cols-1 items-center gap-8 rounded-3xl bg-surface-container-lowest p-6 shadow-md sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-16"
+      >
+        <div class="relative lg:col-span-5">
+          <div class="aspect-[4/5] overflow-hidden rounded-2xl bg-surface-container shadow-sm">
+            @if (shop.owner.photo) {
+              <img
+                [src]="shop.owner.photo"
+                [alt]="shop.owner.name"
+                loading="lazy"
+                width="640"
+                height="800"
+                class="h-full w-full object-cover"
+              />
+            } @else {
+              <div class="flex h-full w-full items-center justify-center">
+                <span class="material-symbols-outlined text-[72px] text-outline-variant"
+                  >person</span
+                >
+              </div>
+            }
+          </div>
+          <div
+            class="absolute -bottom-4 right-4 rounded-xl bg-primary px-5 py-3 text-on-primary shadow-lg"
+          >
+            <span class="block font-headline-sm text-headline-sm">{{ shop.owner.name }}</span>
+            <span
+              class="font-label-sm text-label-sm uppercase tracking-widest text-primary-fixed"
+              >{{ shop.owner.title }}</span
+            >
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-space-md lg:col-span-7">
+          <span
+            class="font-label-md text-label-md font-bold uppercase tracking-wider text-secondary"
+            >Our story</span
+          >
+          <h2 class="font-headline-lg text-headline-lg text-primary">A note from our owner</h2>
+          <div class="flex flex-col gap-4 font-body-lg text-body-lg text-on-surface-variant">
+            @if (shop.owner.quote) {
+              <p>“{{ shop.owner.quote }}”</p>
+            }
+            @for (para of shop.owner.paragraphs; track $index) {
+              <p class="font-body-md text-body-md">{{ para }}</p>
+            }
+          </div>
+
+          @if (shop.owner.stats.length) {
+            <div
+              class="mt-2 grid grid-cols-1 gap-4 rounded-2xl bg-surface-container-low p-5 sm:grid-cols-3"
+            >
+              @for (s of shop.owner.stats; track s.label) {
+                <div class="flex flex-col">
+                  <span class="font-headline-md text-headline-md font-bold text-primary">{{
+                    s.value
+                  }}</span>
+                  <span
+                    class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant"
+                    >{{ s.label }}</span
+                  >
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- GUARANTEES -->
+<section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-space-xl lg:px-margin lg:py-20">
+  <div class="mx-auto mb-space-lg max-w-2xl text-center">
+    <span class="font-label-md text-label-md font-bold uppercase tracking-wider text-secondary"
+      >The {{ shop.name }} promise</span
+    >
+    <h2 class="mt-1 font-headline-lg text-headline-lg text-primary">Three simple guarantees</h2>
+    <p class="mt-2 font-body-md text-body-md text-on-surface-variant">
+      Clear, straightforward honesty is the only way fine jewellery should be sold.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-space-lg md:grid-cols-3">
+    @for (g of guarantees; track g.title) {
+      <div class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-lowest p-8 shadow-sm">
+        <div class="flex h-14 w-14 items-center justify-center rounded-full bg-surface-container">
+          <span class="material-symbols-outlined text-[28px] text-secondary">{{ g.icon }}</span>
+        </div>
+        <h3 class="font-headline-sm text-headline-sm text-primary">{{ g.title }}</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant">{{ g.text }}</p>
+      </div>
+    }
+  </div>
+</section>
