@@ -1,1 +1,336 @@
-<p>collections works!</p>
+<!-- Live rate strip -->
+<section class="w-full bg-surface-container px-margin-mobile py-space-xs shadow-sm lg:px-margin">
+  <div
+    class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-space-sm font-label-md text-label-md"
+  >
+    <div class="flex items-center gap-space-md overflow-x-auto py-1 whitespace-nowrap">
+      <span class="inline-flex items-center gap-1.5 font-bold text-primary">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-secondary"></span>
+        TODAY'S RATE:
+      </span>
+      @if (rates(); as r) {
+        <span class="text-on-surface-variant"
+          >22K Gold:
+          <strong class="font-semibold text-on-surface">{{ r.gold_22k | rupees }}/g</strong></span
+        >
+        <span class="text-outline">/</span>
+        <span class="text-on-surface-variant"
+          >24K Gold:
+          <strong class="font-semibold text-on-surface">{{ r.gold_24k | rupees }}/g</strong></span
+        >
+        <span class="text-outline">/</span>
+        <span class="text-on-surface-variant"
+          >925 Silver:
+          <strong class="font-semibold text-on-surface">{{ r.silver | rupees }}/g</strong></span
+        >
+      }
+    </div>
+    <div class="hidden items-center gap-space-sm text-secondary md:flex">
+      <span class="material-symbols-outlined text-[16px]">verified</span>
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant"
+        >Itemised pricing • Insured transit</span
+      >
+    </div>
+  </div>
+</section>
+
+<div class="mx-auto w-full max-w-[1280px] px-margin-mobile pb-space-xl lg:px-margin">
+  <h1 class="pt-space-lg text-center font-headline-lg text-headline-lg text-primary">
+    Our collection
+  </h1>
+
+  <!-- Search -->
+  <div class="mx-auto mt-space-md w-full max-w-4xl">
+    <div
+      class="flex items-center rounded-full bg-surface-container-lowest p-1.5 pl-4 shadow-md transition-shadow focus-within:shadow-xl sm:p-2 sm:pl-6"
+    >
+      <span class="material-symbols-outlined mr-2 text-[22px] text-secondary sm:mr-3 sm:text-[24px]"
+        >search</span
+      >
+      <input
+        #searchBox
+        type="search"
+        [value]="filters().q"
+        (keydown.enter)="search(searchBox.value)"
+        aria-label="Search the collection"
+        placeholder="Search rings, necklaces, jhumkas..."
+        class="min-w-0 flex-1 bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none"
+      />
+      @if (filters().q) {
+        <button
+          type="button"
+          aria-label="Clear search"
+          (click)="searchBox.value = ''; search('')"
+          class="mr-1 flex h-8 w-8 items-center justify-center rounded-full text-outline hover:bg-surface-container"
+        >
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      }
+      <button
+        type="button"
+        (click)="search(searchBox.value)"
+        class="rounded-full bg-primary-container px-4 py-2.5 font-label-lg text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary sm:px-6 sm:py-3"
+      >
+        Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Category chips -->
+  <div
+    class="-mx-margin-mobile mt-space-md flex items-center gap-space-xs overflow-x-auto px-margin-mobile pb-2 lg:mx-0 lg:px-0"
+  >
+    <button
+      type="button"
+      (click)="setCategory('')"
+      [class]="
+        !filters().category
+          ? 'bg-primary text-on-primary shadow-sm'
+          : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
+      "
+      class="shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 font-label-md text-label-md transition-all"
+    >
+      All jewellery
+      @if (allCount()) {
+        ({{ allCount() }})
+      }
+    </button>
+    @for (c of categories(); track c.id) {
+      <button
+        type="button"
+        (click)="setCategory(c.slug)"
+        [class]="
+          filters().category === c.slug
+            ? 'bg-primary text-on-primary shadow-sm'
+            : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
+        "
+        class="shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 font-label-md text-label-md transition-all"
+      >
+        {{ c.name }}
+        @if (c.product_count) {
+          ({{ c.product_count }})
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Count row (and Filter button on phones) -->
+  <div id="results" class="mt-space-md flex scroll-mt-24 items-center justify-between gap-3">
+    <p class="font-body-md text-body-md text-on-surface-variant">
+      @if (result(); as r) {
+        <strong class="font-semibold text-on-surface">{{ r.total }}</strong>
+        {{ r.total === 1 ? 'piece' : 'pieces' }} found
+      } @else {
+        Loading...
+      }
+    </p>
+    <div class="flex items-center gap-2">
+      @if (hasFilters()) {
+        <button
+          type="button"
+          (click)="reset()"
+          class="flex items-center gap-1 font-label-md text-label-md text-secondary hover:underline"
+        >
+          <span class="material-symbols-outlined text-[16px]">refresh</span>
+          Reset
+        </button>
+      }
+      <button
+        type="button"
+        (click)="filtersOpen.set(!filtersOpen())"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="filter-panel"
+        class="flex h-10 items-center gap-1.5 rounded-full bg-surface-container-lowest px-space-md font-label-md text-label-md font-semibold text-on-surface shadow-sm hover:bg-surface-container md:hidden"
+      >
+        <span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
+        Filter
+        @if (activeFilterCount() > 0) {
+          <span class="h-2 w-2 rounded-full bg-secondary"></span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter panel: always open on bigger screens, toggled on phones -->
+  <div
+    id="filter-panel"
+    [class.hidden]="!filtersOpen()"
+    class="mt-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm md:block lg:p-space-lg"
+  >
+    <div class="flex flex-col gap-space-md lg:flex-row lg:items-end lg:justify-between">
+      <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
+        <div class="flex flex-col gap-1 lg:min-w-[200px]">
+          <label
+            for="price"
+            class="font-label-sm text-label-sm uppercase tracking-wider text-outline"
+            >Price range</label
+          >
+          <select
+            #priceBox
+            id="price"
+            (change)="setPrice(priceBox.value)"
+            class="w-full cursor-pointer rounded-lg bg-surface-container-low px-4 py-2.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary-container"
+          >
+            @for (r of priceRanges; track r.key) {
+              <option [value]="r.key" [selected]="r.key === filters().price">{{ r.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1 lg:min-w-[190px]">
+          <label
+            for="sort"
+            class="font-label-sm text-label-sm uppercase tracking-wider text-outline"
+            >Sort by</label
+          >
+          <select
+            #sortBox
+            id="sort"
+            (change)="setSort(sortBox.value)"
+            class="w-full cursor-pointer rounded-lg bg-surface-container-low px-4 py-2.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary-container"
+          >
+            @for (s of sorts; track s.value) {
+              <option [value]="s.value" [selected]="s.value === filters().sort">
+                {{ s.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <label
+          class="flex cursor-pointer items-center gap-2 pb-2 font-body-sm text-body-sm text-on-surface"
+        >
+          <input
+            type="checkbox"
+            [checked]="filters().inStock"
+            (change)="toggleStock()"
+            class="h-4 w-4 accent-[var(--color-primary-container)]"
+          />
+          In stock only
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Metal</span>
+        <div
+          class="inline-flex flex-wrap items-center gap-1 rounded-lg bg-surface-container-low p-1"
+        >
+          @for (m of metals; track m.value) {
+            <button
+              type="button"
+              (click)="setMetal(m.value)"
+              [class]="
+                filters().metal === m.value
+                  ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              "
+              class="rounded px-3 py-1.5 font-label-md text-label-md transition-all"
+            >
+              {{ m.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="mt-space-lg">
+    @switch (state()) {
+      @case ('loading') {
+        <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4 lg:gap-space-lg">
+          @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+            <div class="h-[28rem] animate-pulse rounded-2xl bg-surface-container"></div>
+          }
+        </div>
+      }
+      @case ('error') {
+        <div
+          role="alert"
+          class="flex flex-col items-start gap-3 rounded-xl bg-error-container px-space-md py-space-md text-on-error-container"
+        >
+          <p class="font-body-md text-body-md">
+            We could not load the collection. Please check your connection and try again.
+          </p>
+          <button
+            type="button"
+            (click)="retryLoad()"
+            class="rounded-full bg-error px-space-md py-2 font-label-md text-label-md text-on-error"
+          >
+            Try again
+          </button>
+        </div>
+      }
+      @default {
+        @if (result(); as r) {
+          @if (r.items.length === 0) {
+            <div
+              class="flex flex-col items-center gap-3 rounded-2xl bg-surface-container-lowest px-space-md py-space-xl text-center shadow-sm"
+            >
+              <span class="material-symbols-outlined text-[48px] text-outline">search_off</span>
+              <h2 class="font-headline-sm text-headline-sm text-primary">
+                No pieces match your search
+              </h2>
+              <p class="max-w-md font-body-md text-body-md text-on-surface-variant">
+                Try removing a filter or searching for something else.
+              </p>
+              <button
+                type="button"
+                (click)="reset()"
+                class="rounded-full bg-primary-container px-space-lg py-3 font-label-lg text-label-lg text-on-primary hover:bg-primary"
+              >
+                Clear all filters
+              </button>
+            </div>
+          } @else {
+            <div
+              class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4 lg:gap-space-lg"
+            >
+              @for (p of r.items; track p.id) {
+                <app-product-card [product]="p" />
+              }
+            </div>
+
+            @if (totalPages() > 1) {
+              <nav aria-label="Pages" class="mt-space-xl flex items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  (click)="goToPage(filters().page - 1)"
+                  [disabled]="filters().page === 1"
+                  aria-label="Previous page"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container text-on-surface transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                </button>
+                @for (n of pageNumbers(); track n) {
+                  <button
+                    type="button"
+                    (click)="goToPage(n)"
+                    [attr.aria-current]="n === filters().page ? 'page' : null"
+                    [class]="
+                      n === filters().page
+                        ? 'bg-primary text-on-primary'
+                        : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
+                    "
+                    class="h-10 min-w-10 rounded-full px-3 font-label-md text-label-md transition-colors"
+                  >
+                    {{ n }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  (click)="goToPage(filters().page + 1)"
+                  [disabled]="filters().page === totalPages()"
+                  aria-label="Next page"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container text-on-surface transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                </button>
+              </nav>
+            }
+          }
+        }
+      }
+    }
+  </div>
+</div>

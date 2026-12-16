@@ -28,3 +28,6 @@ Thumbs.db
 
 //environments
 .env
+
+//testing only 
+mock-server/
