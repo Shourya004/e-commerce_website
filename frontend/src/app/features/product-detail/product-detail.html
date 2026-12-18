@@ -1,0 +1,425 @@
+@switch (state()) {
+  @case ('loading') {
+    <div
+      class="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-8 px-margin-mobile py-space-lg lg:grid-cols-12 lg:gap-14 lg:px-margin lg:py-10"
+    >
+      <div class="aspect-square animate-pulse rounded-xl bg-surface-container lg:col-span-7"></div>
+      <div class="flex flex-col gap-4 lg:col-span-5">
+        <div class="h-5 w-40 animate-pulse rounded bg-surface-container"></div>
+        <div class="h-10 w-3/4 animate-pulse rounded bg-surface-container"></div>
+        <div class="h-8 w-1/3 animate-pulse rounded bg-surface-container"></div>
+        <div class="h-40 animate-pulse rounded-xl bg-surface-container"></div>
+        <div class="h-12 animate-pulse rounded-full bg-surface-container"></div>
+      </div>
+    </div>
+  }
+
+  @case ('notfound') {
+    <div
+      class="mx-auto flex max-w-xl flex-col items-center gap-3 px-margin-mobile py-space-xl text-center"
+    >
+      <span class="material-symbols-outlined text-[56px] text-outline">diamond</span>
+      <h1 class="font-headline-lg text-headline-lg text-primary">We could not find this piece</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        It may have been sold or the link may be incorrect.
+      </p>
+      <a
+        routerLink="/collections"
+        class="mt-2 rounded-full bg-primary-container px-space-lg py-3 font-label-lg text-label-lg text-on-primary hover:bg-primary"
+      >
+        Browse the collection
+      </a>
+    </div>
+  }
+
+  @case ('error') {
+    <div class="mx-auto max-w-xl px-margin-mobile py-space-xl">
+      <div
+        role="alert"
+        class="flex flex-col items-start gap-3 rounded-xl bg-error-container px-space-md py-space-md text-on-error-container"
+      >
+        <p class="font-body-md text-body-md">
+          We could not load this piece. Please check your connection and try again.
+        </p>
+        <button
+          type="button"
+          (click)="retryLoad()"
+          class="rounded-full bg-error px-space-md py-2 font-label-md text-label-md text-on-error"
+        >
+          Try again
+        </button>
+      </div>
+    </div>
+  }
+
+  @default {
+    @if (product(); as p) {
+      <!-- Breadcrumb and stock -->
+      <section class="mx-auto w-full max-w-[1280px] px-margin-mobile pb-2 pt-4 lg:px-margin">
+        <div
+          class="flex flex-col justify-between gap-3 text-on-surface-variant sm:flex-row sm:items-center"
+        >
+          <nav
+            aria-label="Breadcrumb"
+            class="flex flex-wrap items-center gap-2 font-label-md text-label-md"
+          >
+            <a routerLink="/" class="transition-colors hover:text-primary">Home</a>
+            <span class="text-xs text-outline">/</span>
+            <a routerLink="/collections" class="transition-colors hover:text-primary"
+              >Collections</a
+            >
+            <span class="text-xs text-outline">/</span>
+            <a
+              [routerLink]="['/collections']"
+              [queryParams]="{ category: p.category.slug }"
+              class="transition-colors hover:text-primary"
+              >{{ p.category.name }}</a
+            >
+            <span class="text-xs text-outline">/</span>
+            <span class="max-w-[220px] truncate font-bold text-primary sm:max-w-none">{{
+              p.name
+            }}</span>
+          </nav>
+
+          @if (p.in_stock) {
+            <div
+              class="inline-flex w-fit items-center gap-2 rounded-full bg-surface-container-high px-3 py-1 font-label-sm text-label-sm text-secondary"
+            >
+              <span class="h-2 w-2 animate-pulse rounded-full bg-primary-container"></span>
+              In stock • ready to ship from {{ shop.city }}
+            </div>
+          } @else {
+            <div
+              class="inline-flex w-fit items-center gap-2 rounded-full bg-error-container px-3 py-1 font-label-sm text-label-sm text-on-error-container"
+            >
+              Currently out of stock
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Gallery and details -->
+      <section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-6 lg:px-margin lg:py-10">
+        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14">
+          <!-- Gallery -->
+          <div class="flex flex-col gap-4 lg:col-span-7">
+            <div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm lg:p-6">
+              <div
+                class="relative aspect-square max-h-[580px] w-full cursor-zoom-in overflow-hidden rounded-lg bg-surface-container-low"
+                role="button"
+                tabindex="0"
+                [attr.aria-pressed]="zoomed()"
+                aria-label="Zoom the product photo"
+                (pointerenter)="onEnter($event)"
+                (pointerleave)="onLeave($event)"
+                (pointermove)="onMove($event)"
+                (click)="onTap($event)"
+                (keydown.enter)="toggleZoom()"
+                (keydown.space)="toggleZoom(); $event.preventDefault()"
+              >
+                <img
+                  [src]="p.images[activeImage()]"
+                  [alt]="p.name"
+                  width="800"
+                  height="800"
+                  class="h-full w-full object-cover transition-transform duration-200 ease-out"
+                  [style.transform]="zoomed() ? 'scale(2.2)' : 'scale(1)'"
+                  [style.transform-origin]="zoomOrigin()"
+                />
+                <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
+                  @if (p.metal === 'gold') {
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3 py-1 font-label-sm text-label-sm text-primary shadow-sm backdrop-blur-md"
+                    >
+                      <span class="material-symbols-outlined text-[14px] text-secondary"
+                        >verified</span
+                      >
+                      BIS hallmarked
+                    </span>
+                  }
+                  @if (p.is_new) {
+                    <span
+                      class="rounded-full bg-secondary px-2.5 py-1 font-label-sm text-label-sm text-on-secondary shadow-sm"
+                      >New</span
+                    >
+                  }
+                </div>
+                <div
+                  class="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-surface-container-lowest/80 px-2.5 py-1 font-label-sm text-label-sm text-outline backdrop-blur-sm"
+                >
+                  <span class="material-symbols-outlined text-[14px]">zoom_in</span>
+                  Hover or tap to zoom
+                </div>
+              </div>
+            </div>
+
+            @if (p.images.length > 1) {
+              <div class="grid grid-cols-4 gap-3">
+                @for (img of p.images; track $index) {
+                  <button
+                    type="button"
+                    (click)="selectImage($index)"
+                    [attr.aria-label]="'Show photo ' + ($index + 1)"
+                    [class]="
+                      activeImage() === $index
+                        ? 'ring-2 ring-primary-container'
+                        : 'ring-0 hover:bg-surface-container'
+                    "
+                    class="rounded-lg bg-surface-container-lowest p-2 shadow-sm transition-all"
+                  >
+                    <div class="aspect-square w-full overflow-hidden rounded bg-surface-container">
+                      <img
+                        [src]="img"
+                        [alt]="p.name + ' photo ' + ($index + 1)"
+                        loading="lazy"
+                        width="200"
+                        height="200"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Details -->
+          <div class="flex flex-col gap-6 lg:col-span-5">
+            <div class="flex flex-col gap-2">
+              <span
+                class="font-label-sm text-label-sm font-bold uppercase tracking-widest text-secondary"
+                >{{ p.category.name }}</span
+              >
+              <h1
+                class="font-headline-lg text-headline-lg leading-tight tracking-tight text-primary"
+              >
+                {{ p.name }}
+              </h1>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-2">
+                <span
+                  class="font-headline-lg text-headline-lg font-semibold tracking-tight text-on-surface"
+                  >{{ p.price | rupees }}</span
+                >
+                <span class="font-label-sm text-label-sm text-on-surface-variant"
+                  >Inclusive of GST and making charges</span
+                >
+              </div>
+            </div>
+
+            <p class="font-body-md text-body-md leading-relaxed text-on-surface-variant">
+              {{ p.description }}
+            </p>
+
+            <!-- Quick facts -->
+            <div
+              class="grid grid-cols-2 gap-3 rounded-xl bg-surface-container-low p-4 font-body-sm text-body-sm shadow-sm"
+            >
+              <div class="flex flex-col gap-0.5 rounded-lg bg-surface-container-lowest p-3">
+                <span class="font-label-sm text-label-sm uppercase text-outline">Metal</span>
+                <span class="font-bold capitalize text-on-surface">{{ p.metal }}</span>
+              </div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-surface-container-lowest p-3">
+                <span class="font-label-sm text-label-sm uppercase text-outline">Purity</span>
+                <span class="font-bold text-primary">{{ purityLabel() }}</span>
+              </div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-surface-container-lowest p-3">
+                <span class="font-label-sm text-label-sm uppercase text-outline">Weight</span>
+                <span class="font-bold text-on-surface">{{ p.weight_g }} grams</span>
+              </div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-surface-container-lowest p-3">
+                <span class="font-label-sm text-label-sm uppercase text-outline">Category</span>
+                <span class="font-bold text-on-surface">{{ p.category.name }}</span>
+              </div>
+            </div>
+
+            <!-- Price breakup -->
+            <div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+              <h2 class="font-headline-sm text-headline-sm text-primary">Price breakup</h2>
+              <dl
+                class="mt-3 flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant"
+              >
+                <div class="flex justify-between gap-3">
+                  <dt>{{ p.purity }} {{ p.metal }} value ({{ p.weight_g }} g)</dt>
+                  <dd class="font-medium text-on-surface">
+                    {{ p.price_breakup.metal_value | rupees }}
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <dt>Making charges</dt>
+                  <dd class="font-medium text-on-surface">
+                    {{ p.price_breakup.making_charges | rupees }}
+                  </dd>
+                </div>
+                @if (p.price_breakup.stone_value > 0) {
+                  <div class="flex justify-between gap-3">
+                    <dt>Stone value</dt>
+                    <dd class="font-medium text-on-surface">
+                      {{ p.price_breakup.stone_value | rupees }}
+                    </dd>
+                  </div>
+                }
+                <div class="flex justify-between gap-3">
+                  <dt>GST (3%)</dt>
+                  <dd class="font-medium text-on-surface">{{ p.price_breakup.gst | rupees }}</dd>
+                </div>
+                <div
+                  class="mt-1 flex justify-between gap-3 border-t border-outline-variant pt-3 font-label-lg text-label-lg text-primary"
+                >
+                  <dt>Total</dt>
+                  <dd>{{ p.price | rupees }}</dd>
+                </div>
+              </dl>
+              <p class="mt-3 font-label-sm text-label-sm text-outline">
+                Based on today's metal rate. The final amount is confirmed when you order.
+              </p>
+            </div>
+
+            <!-- Actions. Add to cart and wishlist arrive in Phase 4. -->
+            <div class="flex flex-col gap-3">
+              <a
+                [href]="whatsappLink()"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-primary-container px-6 font-label-lg text-label-lg text-on-primary shadow-md transition-all hover:bg-primary"
+              >
+                <span class="material-symbols-outlined text-[20px] text-primary-fixed">chat</span>
+                {{ p.in_stock ? 'Order on WhatsApp' : 'Ask about availability' }}
+              </a>
+              <a
+                [href]="'tel:' + shop.phone"
+                class="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-surface-container-highest px-5 font-label-md text-label-md text-primary shadow-sm transition-all hover:bg-surface-variant"
+              >
+                <span class="material-symbols-outlined text-[20px] text-primary-container"
+                  >call</span
+                >
+                Call {{ shop.name }}
+              </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              @if (p.metal === 'gold') {
+                <div
+                  class="flex items-center gap-2 rounded-lg bg-surface-container-low p-2.5 font-label-sm text-label-sm text-on-surface-variant"
+                >
+                  <span
+                    class="material-symbols-outlined shrink-0 text-[18px] text-primary-container"
+                    >verified_user</span
+                  >
+                  BIS hallmark guaranteed
+                </div>
+              }
+              <div
+                class="flex items-center gap-2 rounded-lg bg-surface-container-low p-2.5 font-label-sm text-label-sm text-on-surface-variant"
+              >
+                <span class="material-symbols-outlined shrink-0 text-[18px] text-primary-container"
+                  >receipt_long</span
+                >
+                Itemised invoice
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-lg bg-surface-container-low p-2.5 font-label-sm text-label-sm text-on-surface-variant"
+              >
+                <span class="material-symbols-outlined shrink-0 text-[18px] text-primary-container"
+                  >autorenew</span
+                >
+                Lifetime exchange
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-lg bg-surface-container-low p-2.5 font-label-sm text-label-sm text-on-surface-variant"
+              >
+                <span class="material-symbols-outlined shrink-0 text-[18px] text-primary-container"
+                  >security</span
+                >
+                Insured delivery
+              </div>
+            </div>
+
+            <!-- Video showing -->
+            <div
+              class="flex items-center justify-between gap-3 rounded-xl bg-surface-container p-4 shadow-sm"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"
+                >
+                  <span class="material-symbols-outlined text-[20px]">photo_camera_front</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-body-md text-body-md font-bold text-on-surface"
+                    >Ask for a live video showing</span
+                  >
+                  <span class="font-body-sm text-body-sm text-on-surface-variant"
+                    >See the weight, polish and shine before you order.</span
+                  >
+                </div>
+              </div>
+              <a
+                [href]="
+                  'https://wa.me/' +
+                  shop.whatsapp +
+                  '?text=' +
+                  'Hi, I would like a live video showing of ' +
+                  p.name
+                "
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 whitespace-nowrap rounded-full bg-primary-container px-3.5 py-1.5 font-label-sm text-label-sm text-on-primary hover:bg-primary"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Policies -->
+      <section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-8 lg:px-margin">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+          @for (item of policies; track item.title) {
+            <div class="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container text-primary-container"
+              >
+                <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-primary">{{ item.title }}</h3>
+              <p class="font-body-md text-body-md leading-relaxed text-on-surface-variant">
+                {{ item.text }}
+              </p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Related -->
+      @if (related().length) {
+        <section class="mx-auto w-full max-w-[1280px] px-margin-mobile py-12 lg:px-margin lg:py-16">
+          <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <span
+                class="font-label-sm text-label-sm font-bold uppercase tracking-widest text-secondary"
+                >More to explore</span
+              >
+              <h2 class="mt-1 font-headline-lg text-headline-lg tracking-tight text-primary">
+                You may also cherish
+              </h2>
+            </div>
+            <a
+              [routerLink]="['/collections']"
+              [queryParams]="{ category: p.category.slug }"
+              class="flex items-center gap-1 font-label-md text-label-md text-secondary transition-colors hover:text-primary"
+            >
+              See all {{ p.category.name.toLowerCase() }}
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            @for (r of related(); track r.id) {
+              <app-product-card [product]="r" />
+            }
+          </div>
+        </section>
+      }
+    }
+  }
+}
