@@ -1,0 +1,81 @@
+<div class="relative">
+  <form
+    role="search"
+    (submit)="$event.preventDefault(); submit()"
+    class="flex items-center rounded-full bg-surface-container-lowest px-3 py-2 shadow-[0_1px_4px_rgba(43,38,33,0.04)]"
+  >
+    <span class="material-symbols-outlined mr-2 text-[18px] text-outline">search</span>
+    <input
+      #box
+      type="search"
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-label="Search the collection"
+      [id]="idPrefix() + '-input'"
+      [attr.aria-expanded]="showList()"
+      [attr.aria-controls]="showList() ? idPrefix() + '-list' : null"
+      [attr.aria-activedescendant]="active() >= 0 ? idPrefix() + '-opt-' + active() : null"
+      placeholder="Search gold, solitaire, bridal..."
+      (input)="onInput(box.value)"
+      (focus)="open.set(true)"
+      (keydown)="onKey($event)"
+      class="w-full min-w-0 bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
+    />
+  </form>
+
+  @if (showList()) {
+    <ul
+      role="listbox"
+      [id]="idPrefix() + '-list'"
+      class="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl bg-surface-container-lowest shadow-lg ring-1 ring-outline-variant md:left-auto md:w-80"
+    >
+      @if (loading()) {
+        <li class="px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">Searching...</li>
+      } @else if (suggestions().length === 0) {
+        <li class="px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">
+          No pieces found. Try another word.
+        </li>
+      } @else {
+        @for (p of suggestions(); track p.id) {
+          <li
+            role="option"
+            [id]="idPrefix() + '-opt-' + $index"
+            [attr.aria-selected]="active() === $index"
+          >
+            <a
+              [routerLink]="['/product', p.slug]"
+              (click)="reset()"
+              [class.bg-surface-container-low]="active() === $index"
+              class="flex items-center gap-3 px-3 py-2 hover:bg-surface-container-low"
+            >
+              <img
+                [src]="p.images[0]"
+                [alt]="p.name"
+                width="40"
+                height="40"
+                loading="lazy"
+                class="h-10 w-10 shrink-0 rounded-lg bg-surface-container object-cover"
+              />
+              <span class="flex min-w-0 flex-col">
+                <span class="truncate font-label-lg text-label-lg text-primary">{{ p.name }}</span>
+                <span class="truncate font-body-sm text-body-sm text-on-surface-variant">
+                  {{ p.purity }} {{ p.metal }} • {{ p.price | rupees }}
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+        <li>
+          <button
+            type="button"
+            (click)="submit()"
+            class="w-full border-t border-outline-variant px-4 py-2.5 text-left font-label-md text-label-md text-secondary hover:bg-surface-container-low"
+          >
+            See all results for "{{ query().trim() }}"
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>
