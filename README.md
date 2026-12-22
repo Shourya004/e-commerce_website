@@ -1,4 +1,4 @@
-# e-jwel
+# E-Jewel
 
 The Angular application is in [`frontend/`](./frontend/).
 
