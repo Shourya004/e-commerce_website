@@ -22,6 +22,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/pages/profile/profile').then((m) => m.Profile),
       },
+      {
+        path: 'product/:slug',
+        loadComponent: () =>
+          import('./features/product-detail/product-detail').then((m) => m.ProductDetail),
+      },
     ],
   },
   {
